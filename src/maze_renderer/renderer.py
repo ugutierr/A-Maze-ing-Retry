@@ -160,6 +160,13 @@ def show_menu(theme: str) -> None:
         print(paint(line, colors["wall"]))
 
 
+def clear_below(errors_printed: int) -> None:
+    """Clear everything from the current cursor position down."""
+    print("\033[u", end="")
+    print(f"\033[{2 + 3 * errors_printed}A", end="")
+    print("\033[J", end="", flush=True)
+
+
 def render_interface(maze: Maze, mazegen: MazeGenerator) -> None:
     """
     Run the interactive terminal menu until the user quits.
@@ -185,13 +192,20 @@ def render_interface(maze: Maze, mazegen: MazeGenerator) -> None:
         None. The function returns when the user quits.
     """
     errors: list[str] = maze.warnings
+    redraw = True
+    errors_printed = 0
     while True:
-        print("\033[2J\033[H", end="", flush=True)
-        render_maze(maze)
-        show_legend(maze.theme)
+        if redraw:
+            print("\033[2J\033[H", end="", flush=True)
+            render_maze(maze)
+            show_legend(maze.theme)
+            redraw = False
+            print("\033[s", end="", flush=True)
         show_menu(maze.theme)
+
         colors = THEMES[maze.theme.lower()]
 
+        errors_printed = len(errors)
         if errors:
             for error in errors:
                 print(paint(f"\n{error}\n", colors["end"]))
@@ -201,12 +215,13 @@ def render_interface(maze: Maze, mazegen: MazeGenerator) -> None:
             choice = int(
                 input(paint("Choice? (1-4): ", colors["path"])).strip()
             )
+
         except ValueError:
             errors.append("Please enter a number from 1 to 4")
+            clear_below(errors_printed)
             continue
 
         except (KeyboardInterrupt, EOFError):
-            print()
             print("\nBye!\n")
             return
 
@@ -214,14 +229,23 @@ def render_interface(maze: Maze, mazegen: MazeGenerator) -> None:
             mazegen.seed = None
             mazegen.generate(maze)
             errors.extend(maze.warnings)
+            redraw = True
+
         elif choice == 2:
             maze.show_path = not maze.show_path
+            redraw = True
+
         elif choice == 3:
             names = list(THEMES)
             i = names.index(maze.theme.lower())
             maze.theme = names[(i + 1) % len(names)]
+            redraw = True
+
         elif choice == 4:
             print("\nBye!\n")
             return
+
         else:
             errors.append("Please enter a number from 1 to 4")
+            print("\033[u", end="")
+            clear_below(errors_printed)
