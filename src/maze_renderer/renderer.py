@@ -1,4 +1,6 @@
 # import os
+import sys
+import termios
 import time
 
 # from collections.abc import Callable # check if permitted
@@ -160,11 +162,35 @@ def show_menu(theme: str) -> None:
         print(paint(line, colors["wall"]))
 
 
-def clear_below(errors_printed: int) -> None:
-    """Clear everything from the current cursor position down."""
-    print("\033[u", end="")
-    print(f"\033[{2 + 3 * errors_printed}A", end="")
-    print("\033[J", end="", flush=True)
+def print_screen(maze: Maze, errors: list[str]) -> None:
+    print("\033[2J\033[3J\033[H", end="", flush=True)
+    render_maze(maze)
+    show_legend(maze.theme)
+    show_menu(maze.theme)
+    colors = THEMES[maze.theme.lower()]
+
+    if errors:
+        for error in errors:
+            print(paint(f"\n{error}\n", colors["end"]))
+
+
+def print_without_echo(maze: Maze, errors: list[str]) -> None:
+    fd = sys.stdin.fileno()
+
+    if not sys.stdin.isatty():
+        print_screen(maze, errors)
+        return
+
+    old_settings = termios.tcgetattr(fd)
+    new_settings = old_settings.copy()
+    new_settings[3] &= ~termios.ECHO
+
+    try:
+        termios.tcsetattr(fd, termios.TCSANOW, new_settings)
+        print_screen(maze, errors)
+    finally:
+        termios.tcsetattr(fd, termios.TCSANOW, old_settings)
+        termios.tcflush(fd, termios.TCIFLUSH)
 
 
 def render_interface(maze: Maze, mazegen: MazeGenerator) -> None:
@@ -192,36 +218,21 @@ def render_interface(maze: Maze, mazegen: MazeGenerator) -> None:
         None. The function returns when the user quits.
     """
     errors: list[str] = maze.warnings
-    redraw = True
-    errors_printed = 0
     while True:
-        if redraw:
-            print("\033[2J\033[H", end="", flush=True)
-            render_maze(maze)
-            show_legend(maze.theme)
-            redraw = False
-            print("\033[s", end="", flush=True)
-        show_menu(maze.theme)
-
+        print_without_echo(maze, errors)
+        errors = []
         colors = THEMES[maze.theme.lower()]
-
-        errors_printed = len(errors)
-        if errors:
-            for error in errors:
-                print(paint(f"\n{error}\n", colors["end"]))
-            errors = []
 
         try:
             choice = int(
                 input(paint("Choice? (1-4): ", colors["path"])).strip()
             )
-
         except ValueError:
             errors.append("Please enter a number from 1 to 4")
-            clear_below(errors_printed)
             continue
 
         except (KeyboardInterrupt, EOFError):
+            print()
             print("\nBye!\n")
             return
 
@@ -229,23 +240,14 @@ def render_interface(maze: Maze, mazegen: MazeGenerator) -> None:
             mazegen.seed = None
             mazegen.generate(maze)
             errors.extend(maze.warnings)
-            redraw = True
-
         elif choice == 2:
             maze.show_path = not maze.show_path
-            redraw = True
-
         elif choice == 3:
             names = list(THEMES)
             i = names.index(maze.theme.lower())
             maze.theme = names[(i + 1) % len(names)]
-            redraw = True
-
         elif choice == 4:
             print("\nBye!\n")
             return
-
         else:
             errors.append("Please enter a number from 1 to 4")
-            print("\033[u", end="")
-            clear_below(errors_printed)
