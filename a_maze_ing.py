@@ -7,9 +7,9 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from config import ConfigError, get_config
-from maze_renderer import render_interface
 from mazegen import Maze, MazeGenerator
+from src.config import ConfigError, get_config
+from src.maze_renderer import render_interface
 
 Path("logs").mkdir(exist_ok=True)
 
