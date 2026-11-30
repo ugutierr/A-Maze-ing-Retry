@@ -37,7 +37,7 @@ run: install
 
 build:
 	@echo "Building project..."
-	@uv build --wheel --out-dir .
+	@cd packages/mazegen && uv build --wheel --out-dir ../.. && cd ../..
 	@echo "Build complete."
 
 

@@ -1,20 +1,15 @@
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
 [project]
 name = "A-Maze-ing"
 version = "0.1.0"
-description = "Maze generation module."
+description = "Maze generation application."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "pydantic>=2.13.5",
+    "mazegen",
 ]
 
 [dependency-groups]
-app = [
-    "pydantic>=2.13.5",
-]
 dev = [
     "flake8>=7.3.0",
     "mypy>=2.3.1",
@@ -22,7 +17,7 @@ dev = [
 ]
 
 [tool.uv]
-default-groups = ["app", "dev"]
+default-groups = ["dev"]
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/mazegen"]
+[tool.uv.sources]
+mazegen = { path = "packages/mazegen", editable = true }
