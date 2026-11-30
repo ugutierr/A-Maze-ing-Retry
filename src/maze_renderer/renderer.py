@@ -12,6 +12,7 @@ from .maze_grid import (
     build_maze,
     set_cell_value,
     set_path,
+    set_blocks,
 )
 from .style import RESET, THEMES, bg, block, paint
 
@@ -92,7 +93,7 @@ def render_maze(maze: Maze) -> None:
     """
     Animate the maze being built, step by step.
 
-    Frames: walls only, open maze, start, end and, if
+    Frames: walls only, open maze, with logo, start, end and, if
     maze.show_path is set, the solution path.
 
     Args:
@@ -104,10 +105,20 @@ def render_maze(maze: Maze) -> None:
 
     walls = build_grid(width, height)
     open_maze = build_maze(maze.get_bitmap().split("\n"))
-    with_start = set_cell_value(open_maze, maze.entry, START)
+
+    logo_positions = [
+        (cell.row, cell.column)
+        for row in maze.grid
+        for cell in row
+        if cell.logo42
+    ]
+
+    with_logo = set_blocks(open_maze, logo_positions)
+
+    with_start = set_cell_value(with_logo, maze.entry, START)
     with_end = set_cell_value(with_start, maze.exit, END)
 
-    frames = [walls, open_maze, with_start, with_end]
+    frames = [walls, open_maze, with_logo, with_start, with_end]
     if maze.show_path:
         frames.append(set_path(with_end, maze.entry, maze.shortest_path()))
 
