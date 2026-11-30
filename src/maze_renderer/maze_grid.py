@@ -1,4 +1,4 @@
-from .constants import MOVES, OPEN, PATH, WALL
+from .constants import MOVES, OPEN, PATH, WALL, BLOCK
 
 Grid = list[list[int]]
 
@@ -68,14 +68,29 @@ def set_cell_value(
     Returns:
         A new grid with the value set
     """
-    # x, y = coords
-    # gx, gy = cell_to_grid(x, y)
-    # grid[gy][gx] = value
-    # return grid
     x, y = coords
     gx, gy = cell_to_grid(x, y)
     new_grid = [row[:] for row in grid]
     new_grid[gy][gx] = value
+    return new_grid
+
+
+def set_blocks(grid: Grid, positions: list[tuple[int, int]]) -> Grid:
+    """
+    Paint each logo cell as BLOCK.
+
+    Args:
+        grid: matrix of grid values
+        positions: (row, col) cell coordinates
+
+    Returns:
+        A new grid with the logo painted
+    """
+
+    new_grid = [row[:] for row in grid]
+    for row, col in positions:
+        gx, gy = cell_to_grid(col, row)
+        new_grid[gy][gx] = BLOCK
     return new_grid
 
 
