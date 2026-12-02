@@ -8,8 +8,8 @@ from typing import Any
 from pydantic import ValidationError
 
 from mazegen import Maze, MazeGenerator
-from src.config import ConfigError, get_config
-from src.maze_renderer import render_interface
+from src import ConfigError, get_config
+from src import render_interface
 
 Path("logs").mkdir(exist_ok=True)
 
