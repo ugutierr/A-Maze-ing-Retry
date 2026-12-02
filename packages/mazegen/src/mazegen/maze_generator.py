@@ -239,3 +239,50 @@ class MazeGenerator:
             if nbrs:
                 maze.remove_wall(dead_end, random.choice(nbrs))
             dead_ends.remove(dead_end)
+
+        cells = [cell for row in maze.grid for cell in row if not cell.logo42]
+        open_edges = sum(
+            not cell.east
+            for row in maze.grid
+            for cell in row[:-1]
+            if not cell.logo42 and not row[cell.column + 1].logo42
+        ) + sum(
+            not cell.south
+            for row_index, row in enumerate(maze.grid[:-1])
+            for cell in row
+            if not cell.logo42
+            and not maze.grid[row_index + 1][cell.column].logo42
+        )
+        cycle_rank = open_edges - len(cells) + 1
+
+        if cycle_rank < 2:
+            closed_passages: list[tuple[Cell, Cell]] = []
+
+            for row in maze.grid:
+                for cell in row:
+                    east = maze.east_cell(cell)
+                    if (
+                        east is not None
+                        and not cell.logo42
+                        and not east.logo42
+                        and cell.east
+                    ):
+                        closed_passages.append((cell, east))
+
+                    south = maze.south_cell(cell)
+                    if (
+                        south is not None
+                        and not cell.logo42
+                        and not south.logo42
+                        and cell.south
+                    ):
+                        closed_passages.append((cell, south))
+
+            random.shuffle(closed_passages)
+
+            for cell, neighbor in closed_passages:
+                if cycle_rank >= 2:
+                    break
+
+                maze.remove_wall(cell, neighbor)
+                cycle_rank += 1
