@@ -26,8 +26,8 @@ class Config(BaseModel):
     """Represent and validate the application configuration."""
 
     model_config = ConfigDict(extra="forbid")
-    width: Annotated[int, Field(ge=1, le=47)]
-    height: Annotated[int, Field(ge=1, le=100)]
+    width: Annotated[int, Field(ge=2, le=47)]
+    height: Annotated[int, Field(ge=2, le=100)]
     entry: tuple[NonNegativeInt, NonNegativeInt]
     exit: tuple[NonNegativeInt, NonNegativeInt]
     output_file: str
@@ -93,7 +93,7 @@ class Config(BaseModel):
             raise PydanticCustomError(
                 "",
                 "at perfect: \t"
-                "Incompatible requirements, PACMAN-like and pefect maze",
+                "Incompatible requirements, PACMAN-like and perfect maze",
                 {},
             )
         if not self.perfect and self.algorithm != AlgorithmType.PACMAN:
@@ -117,7 +117,7 @@ class Config(BaseModel):
             if cell[0] >= self.width or cell[1] >= self.height:
                 raise PydanticCustomError(
                     "invalid range",
-                    f"at {'exit' if cell == self.entry else 'exit'}: \t"
+                    f"at {'entry' if cell == self.entry else 'exit'}: \t"
                     f"{'Entry' if cell == self.entry else 'Exit'}"
                     + " must have x and y coordinates"
                     + " less than width and height respectively",
