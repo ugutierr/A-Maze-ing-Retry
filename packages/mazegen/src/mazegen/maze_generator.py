@@ -117,14 +117,35 @@ class MazeGenerator:
                 if column == center_x and row == center_y:
                     continue
 
-                if (column, row) in (maze.entry, maze.exit):
-                    for r in maze.grid:
-                        for cell in r:
-                            cell.logo42 = False
-                    raise ValueError(
-                        ("Entry" if (row, column) == maze.entry else "Exit")
-                        + "falls inside the 42 pattern,"
-                        " unable to display the logo."
+                if (column, row) == maze.entry:
+                    new_entry = random.choice(
+                        [
+                            cell
+                            for row in maze.grid
+                            for cell in row
+                            if not cell.logo42
+                            and not (cell.column, cell.row) == maze.exit
+                        ]
+                    )
+                    maze.entry = (new_entry.column, new_entry.row)
+                    maze.warnings.append(
+                        "Entry cell falls inside the 42 pattern,"
+                        " it will be relocated."
+                    )
+                if (column, row) == maze.entry:
+                    new_exit = random.choice(
+                        [
+                            cell
+                            for row in maze.grid
+                            for cell in row
+                            if not cell.logo42
+                            and not (cell.column, cell.row) == maze.exit
+                        ]
+                    )
+                    maze.exit = (new_exit.column, new_exit.row)
+                    maze.warnings.append(
+                        "Exit cell falls inside the 42 pattern,"
+                        " it will be relocated."
                     )
                 maze.grid[row][column].logo42 = True
 
