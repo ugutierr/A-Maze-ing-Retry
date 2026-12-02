@@ -47,7 +47,7 @@ class Config(BaseModel):
     @field_validator("perfect", mode="before")
     @classmethod
     def parse_perfect(cls, value: Any) -> Any:
-        """Convert an empty output file value to None."""
+        """Convert an empty str value to False."""
         if value == "":
             return False
         return value
