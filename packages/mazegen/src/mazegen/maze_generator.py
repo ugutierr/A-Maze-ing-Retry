@@ -124,25 +124,27 @@ class MazeGenerator:
                             for row in maze.grid
                             for cell in row
                             if not cell.logo42
-                            and not (cell.column, cell.row) == maze.exit
+                            and cell not in (maze.entry_cell, maze.exit_cell)
                         ]
                     )
                     maze.entry = (new_entry.column, new_entry.row)
+                    maze.entry_cell = new_entry
                     maze.warnings.append(
                         "Entry cell falls inside the 42 pattern,"
                         " it will be relocated."
                     )
-                if (column, row) == maze.entry:
+                if (column, row) == maze.exit:
                     new_exit = random.choice(
                         [
                             cell
                             for row in maze.grid
                             for cell in row
                             if not cell.logo42
-                            and not (cell.column, cell.row) == maze.exit
+                            and cell not in (maze.entry_cell, maze.exit_cell)
                         ]
                     )
                     maze.exit = (new_exit.column, new_exit.row)
+                    maze.exit_cell = new_exit
                     maze.warnings.append(
                         "Exit cell falls inside the 42 pattern,"
                         " it will be relocated."
