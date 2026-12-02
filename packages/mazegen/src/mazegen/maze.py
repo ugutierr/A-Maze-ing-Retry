@@ -69,6 +69,7 @@ class Maze:
         entry: tuple[int, int],
         exit: tuple[int, int],
         theme: ThemeType | None,
+        output_file: str,
     ) -> None:
         """Initialize a maze with the given dimensions and endpoints.
 
@@ -91,6 +92,7 @@ class Maze:
         self.theme = "DEFAULT" if not theme else theme.value
         self.show_path = False
         self.warnings: list[str] = []
+        self.output_file_name = output_file
 
     def reset_maze(self) -> None:
         for row in self.grid:
@@ -111,6 +113,25 @@ class Maze:
                 for row in self.grid
             ]
         )
+
+    def gen_output_file(self) -> None:
+        """Write the generated maze and its solution data to a file."""
+        with open(self.output_file_name, "w") as f:
+            msg = (
+                self.get_bitmap()
+                + "\n\n"
+                + str(self.entry[0])
+                + ","
+                + str(self.entry[1])
+                + "\n"
+                + str(self.exit[0])
+                + ","
+                + str(self.exit[1])
+                + "\n"
+                + self.shortest_path()
+                + "\n"
+            )
+            f.write(msg)
 
     def shortest_path(self) -> str:
         """Return the shortest path from the entry cell to the exit cell.

@@ -8,8 +8,8 @@ from typing import Any
 from pydantic import ValidationError
 
 from mazegen import Maze, MazeGenerator
-from config import ConfigError, get_config
-from maze_renderer import render_interface
+from src.config import ConfigError, get_config
+from src.maze_renderer import render_interface
 
 Path("logs").mkdir(exist_ok=True)
 
@@ -45,26 +45,6 @@ logger.addHandler(console_handler)
 logger.addHandler(file_handler)
 
 
-def gen_output_file(name: str, maze: Maze) -> None:
-    """Write the generated maze and its solution data to a file."""
-    with open(name, "w") as f:
-        msg = (
-            maze.get_bitmap()
-            + "\n\n"
-            + str(maze.entry[0])
-            + ","
-            + str(maze.entry[1])
-            + "\n"
-            + str(maze.exit[0])
-            + ","
-            + str(maze.exit[1])
-            + "\n"
-            + maze.shortest_path()
-            + "\n"
-        )
-        f.write(msg)
-
-
 def main() -> int:
     """Run the A-maze-ing application."""
     if len(sys.argv) != 2:
@@ -93,7 +73,7 @@ def main() -> int:
         return 1
 
     maze_config = config.model_dump(
-        include={"width", "height", "entry", "exit", "theme"}
+        include={"width", "height", "entry", "exit", "theme", "output_file"}
     )
     mazegen_config = config.model_dump(
         include={"seed", "perfect", "algorithm"}
@@ -107,7 +87,7 @@ def main() -> int:
         return 1
 
     try:
-        gen_output_file(config.output_file, maze)
+        maze.gen_output_file()
     except PermissionError:
         logger.exception(
             f"Permission denied to create or modify {config.output_file}"
@@ -127,6 +107,20 @@ def main() -> int:
         render_interface(maze, mazegen)
     except RuntimeError as error:
         logger.exception(f"Graphics error: {error}")
+        return 1
+    except PermissionError:
+        logger.exception(
+            f"Permission denied to create or modify {config.output_file}"
+        )
+        return 1
+    except FileNotFoundError:
+        logger.exception(f"Could not find {config.output_file}")
+        return 1
+    except IsADirectoryError:
+        logger.exception(f"{config.output_file} is a directory")
+        return 1
+    except OSError:
+        logger.exception("Error openning file")
         return 1
 
     return 0

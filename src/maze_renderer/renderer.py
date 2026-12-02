@@ -250,6 +250,7 @@ def render_interface(maze: Maze, mazegen: MazeGenerator) -> None:
         if choice == 1:
             mazegen.seed = None
             mazegen.generate(maze)
+            maze.gen_output_file()
             errors.extend(maze.warnings)
         elif choice == 2:
             maze.show_path = not maze.show_path
