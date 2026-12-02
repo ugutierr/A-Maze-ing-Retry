@@ -26,8 +26,8 @@ class Config(BaseModel):
     """Represent and validate the application configuration."""
 
     model_config = ConfigDict(extra="forbid")
-    width: Annotated[int, Field(ge=2, le=47)]
-    height: Annotated[int, Field(ge=2, le=100)]
+    width: Annotated[int, Field(ge=5, le=47)]
+    height: Annotated[int, Field(ge=5, le=100)]
     entry: tuple[NonNegativeInt, NonNegativeInt]
     exit: tuple[NonNegativeInt, NonNegativeInt]
     output_file: str
