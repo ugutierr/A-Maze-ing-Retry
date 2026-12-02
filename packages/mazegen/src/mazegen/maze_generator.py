@@ -117,15 +117,13 @@ class MazeGenerator:
                 if column == center_x and row == center_y:
                     continue
 
-                if (row, column) in (maze.entry, maze.exit):
+                if (column, row) in (maze.entry, maze.exit):
                     for r in maze.grid:
                         for cell in r:
                             cell.logo42 = False
                     raise ValueError(
-                        "Entry"
-                        if (row, column) == maze.entry
-                        else "Exit"
-                        "falls inside the 42 pattern,"
+                        ("Entry" if (row, column) == maze.entry else "Exit")
+                        + "falls inside the 42 pattern,"
                         " unable to display the logo."
                     )
                 maze.grid[row][column].logo42 = True
