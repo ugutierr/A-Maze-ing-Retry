@@ -38,6 +38,7 @@ class Cell:
         self.logo42 = False
 
     def reset_cell(self) -> None:
+        """Restore all walls and clear generation markers on this cell."""
         self.north = True
         self.east = True
         self.south = True
@@ -95,6 +96,7 @@ class Maze:
         self.output_file_name = output_file
 
     def reset_maze(self) -> None:
+        """Reset every cell and clear warnings before maze regeneration."""
         for row in self.grid:
             for cell in row:
                 cell.reset_cell()
