@@ -309,3 +309,57 @@ class MazeGenerator:
 
                 maze.remove_wall(cell, neighbor)
                 cycle_rank += 1
+
+        while True:
+            block = self._find_open_3x3(maze)
+            if block is None:
+                break
+            if cycle_rank <= 2:
+                raise ValueError(
+                    "Cannot remove a 3x3 open area while preserving "
+                    "two independent routes"
+                )
+
+            block_x, block_y = block
+            center = maze.grid[block_y + 1][block_x + 1]
+            east = maze.grid[block_y + 1][block_x + 2]
+            maze.remove_wall(center, east)
+            cycle_rank -= 1
+
+    def _find_open_3x3(self, maze: Maze) -> tuple[int, int] | None:
+        """Return the top-left coordinate of a fully open 3x3 block.
+
+        A block is fully open when none of its cells are part of the 42
+        pattern and every passage between horizontally and vertically
+        adjacent cells inside it is open.
+
+        Args:
+            maze: Maze to inspect.
+
+        Returns:
+            The block's top-left (x, y) coordinate, or None if no such
+            block exists.
+        """
+        for y in range(maze.height - 2):
+            for x in range(maze.width - 2):
+                cells = [
+                    maze.grid[row][column]
+                    for row in range(y, y + 3)
+                    for column in range(x, x + 3)
+                ]
+                if any(cell.logo42 for cell in cells):
+                    continue
+
+                horizontal_passages_open = all(
+                    not maze.grid[row][column].east
+                    for row in range(y, y + 3)
+                    for column in range(x, x + 2)
+                )
+                vertical_passages_open = all(
+                    not maze.grid[row][column].south
+                    for row in range(y, y + 2)
+                    for column in range(x, x + 3)
+                )
+                if horizontal_passages_open and vertical_passages_open:
+                    return x, y
+        return None
