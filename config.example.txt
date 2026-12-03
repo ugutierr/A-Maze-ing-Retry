@@ -1,9 +1,9 @@
 # Maze generator configuration
 
-# Maze width in cells. Integer between 1 and 47.
+# Maze width in cells. Integer between 5 and 47.
 WIDTH=20
 
-# Maze height in cells. Integer between 1 and 100.
+# Maze height in cells. Integer between 5 and 100.
 HEIGHT=15
 
 # Entry coordinates in x,y format. Must be non-negative and
