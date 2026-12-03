@@ -41,7 +41,7 @@ class Config(BaseModel):
     def parse_point(cls, value: Any) -> Any:
         """Parse a point from a comma-separated string."""
         if isinstance(value, str):
-            return tuple(map(int, value.split(",")))
+            return tuple(value.split(","))
         return value
 
     @field_validator("perfect", mode="before")
