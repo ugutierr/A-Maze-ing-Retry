@@ -11,8 +11,6 @@ from mazegen import Maze, MazeGenerator
 from src import ConfigError, get_config
 from src import render_interface
 
-Path("logs").mkdir(exist_ok=True)
-
 
 class NoTracebackFormatter(logging.Formatter):
     """Format log exceptions without displaying their tracebacks."""
@@ -31,18 +29,26 @@ console_handler.setLevel(logging.DEBUG)
 console_handler.setFormatter(
     NoTracebackFormatter("%(levelname)s: %(message)s")
 )
+logger.addHandler(console_handler)
 
 # File
-file_handler = logging.FileHandler("logs/maze.log")
-file_handler.setLevel(logging.DEBUG)
-file_handler.setFormatter(
-    logging.Formatter(
-        "%(asctime)s | %(levelname)s: %(message)s | %(filename)s:%(lineno)d"
+try:
+    Path("logs").mkdir(exist_ok=True)
+    file_handler = logging.FileHandler("logs/maze.log")
+    file_handler.setLevel(logging.DEBUG)
+    file_handler.setFormatter(
+        logging.Formatter(
+            "%(asctime)s | %(levelname)s: %(message)s | "
+            "%(filename)s:%(lineno)d"
+        )
     )
-)
-
-logger.addHandler(console_handler)
-logger.addHandler(file_handler)
+    logger.addHandler(file_handler)
+except OSError as error:
+    logger.warning(
+        "File logging is unavailable: "
+        "%s",
+        error,
+    )
 
 
 def main() -> int:
