@@ -127,6 +127,11 @@ class Config(BaseModel):
 
 
 def parse_file(file_path: Path) -> dict[str, str]:
+    """Read configuration key-value pairs from a text file.
+
+    Blank lines and comment lines are ignored. Duplicate keys and lines
+    without a key-value separator raise ``ValueError``.
+    """
     ret_dict: dict[str, str] = {}
     with open(file_path, "r", encoding="utf-8") as file:
         for i, line in enumerate(file, start=1):

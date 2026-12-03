@@ -174,6 +174,12 @@ def show_menu(theme: str) -> None:
 
 
 def print_screen(maze: Maze, errors: list[str]) -> None:
+    """Clear the terminal and render the maze, legend, menu, and errors.
+
+    Args:
+        maze: Maze state to display.
+        errors: Messages to show beneath the menu.
+    """
     print("\033[2J\033[3J\033[H", end="", flush=True)
     render_maze(maze)
     show_legend(maze.theme)
@@ -186,6 +192,15 @@ def print_screen(maze: Maze, errors: list[str]) -> None:
 
 
 def print_without_echo(maze: Maze, errors: list[str]) -> None:
+    """Render the screen while suppressing terminal input echo when possible.
+
+    Non-interactive input streams are rendered without changing terminal
+    settings. For a terminal, the original settings are restored afterward.
+
+    Args:
+        maze: Maze state to display.
+        errors: Messages to show beneath the menu.
+    """
     fd = sys.stdin.fileno()
 
     if not sys.stdin.isatty():
