@@ -169,10 +169,3 @@ Separating maze generation from rendering made the generator reusable and allowe
 
 The project uses Python, uv, Pydantic, Git, flake8, mypy, and pytest. The terminal renderer uses ANSI escape sequences for color and screen control.
 
-## Additional features
-
-- DFS, Prim, and PACMAN generation modes.
-- Six terminal color themes.
-- Animated maze construction.
-- Interactive regeneration and shortest-path display.
-- Seeded generation for repeatable mazes.
