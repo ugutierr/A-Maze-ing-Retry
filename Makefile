@@ -43,21 +43,6 @@ build:
 
 
 
-test: install
-	@echo "Running test..."
-	@uv run pytest tests/
-
-analyze:
-	@echo "Analyzing $(OUTPUT_FILE)..."
-	@uv run python3 tests/maze_analyzer.py $(OUTPUT_FILE)
-
-debug: install
-	@echo "Running a_maze_ing.py...\n"
-	@uv run python3 -m pdb a_maze_ing.py $(CONFIG)
-
-
-
-
 flake8:
 	@echo "Running flake8..."
 	-@uv run flake8 . $(FLAKE8_FLAGS)
