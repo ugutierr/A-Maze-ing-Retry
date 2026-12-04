@@ -32,7 +32,7 @@ install:
 	@uv sync
 	@echo "Installation complete."
 
-run: install 
+run: install
 	@uv run python3 a_maze_ing.py $(CONFIG)
 
 build:
@@ -41,6 +41,9 @@ build:
 	@echo "Build complete."
 
 
+debug:
+	@echo "Starting debug mode..."
+	@uv run python3 -m pdb a_maze_ing.py $(CONFIG)
 
 
 flake8:
@@ -58,7 +61,7 @@ lint-strict: install flake8
 
 
 
-tree: 
+tree:
 	@tree -a -I '.git|.venv'
 
 clean:
